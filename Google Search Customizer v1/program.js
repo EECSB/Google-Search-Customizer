@@ -179,7 +179,10 @@ function modifySearchResults(configuration){
     //Modify Ads///////////////////////////////////////////////////////////////////////
     if(configuration.adsDisplay == "standOut1" || configuration.adsDisplay == "standOut2"){
         //Make ad more obvious.
-        let element = document.querySelectorAll(".U3A9Ac.qV8iec");
+        //Older layout: a "Sponsored" label on every ad(.U3A9Ac.qV8iec). Newer layout: one "Sponsored Results" heading(.L8u9l) above each group of ads.
+        let element = [...document.querySelectorAll(".U3A9Ac.qV8iec")];
+        for (let adBlock of getAdBlocks())
+            element.push(...adBlock.querySelectorAll(".L8u9l"));
 
         for (let i = 0; i < element.length; i++){
             element[i].style.color = "green";
@@ -194,7 +197,7 @@ function modifySearchResults(configuration){
         }
 
         if(configuration.adsDisplay == "standOut2"){
-            let adElements = document.querySelectorAll('#tads, #tadsb, #bottomads'); //tvcap
+            let adElements = getAdBlocks();
 
             //Color ads if any are present.
             if(adElements != undefined){
@@ -219,6 +222,9 @@ function modifySearchResults(configuration){
         removeElements("#tadsb", 0);
         //Remove whole ad section.
         removeElements(".ads-ad", 0);
+        //Remove ad sections placed between the search results.
+        for (let adBlock of getAdBlocks())
+            adBlock.style.display = 'none';
 
         //If top ads are present move up search results to reduce the gap.
         //Disable this as in come cases the search results will go over the top bar.
@@ -712,6 +718,26 @@ function isResultsContainer(node){
     const containers = '#center_col, #rso, #search, [role="main"]';
 
     return node.matches(containers) || node.querySelector(containers) != null;
+}
+
+//Returns the ad sections on the page: the top/bottom ones(#tads, #tadsb, #bottomads) and the ones Google now also places between
+//the search results(a .MjjYud result block with a random id inside). Every text ad has the data-text-ad attribute, so find them through that.
+function getAdBlocks(){
+    const adBlocks = new Set();
+
+    //When there are no ads these are still present, but only with empty placeholders inside.
+    for (let adBlock of document.querySelectorAll('#tads, #tadsb, #bottomads'))
+        if(adBlock.innerText.trim() != "")
+            adBlocks.add(adBlock);
+
+    for (let ad of document.querySelectorAll('[data-text-ad]')){
+        const adBlock = ad.closest('#tads, #tadsb, #bottomads, .MjjYud');
+
+        if(adBlock != null && !isResultsContainer(adBlock))
+            adBlocks.add(adBlock);
+    }
+
+    return [...adBlocks];
 }
 
 //Hides the closest parent matching parentSelector of every element matching selector.
