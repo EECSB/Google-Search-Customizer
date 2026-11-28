@@ -1,12 +1,12 @@
 //Checks if this is actually the Google search engine and not some other site.
 function checkIfRun(){
-    //Don't run script if not on a google domain.
-    if(!window.location.href.includes(".google."))
+    //Don't run script if not on a google domain. Check the hostname and not the whole url, otherwise a page like https://example.com/?ref=www.google.com would also pass.
+    if(!isGoogleSearchHost())
         return false;
 
     const elements = document.getElementsByTagName("html");
 
-    for(element of elements){
+    for(let element of elements){
         const itemTypeValue = element.getAttribute('itemtype');        
         
         //Only run script if we are on the search results page.
@@ -55,6 +55,7 @@ if(checkIfRun()){
         "popularExploreBuyWidget": false,
         "theme": "light",
         "aiModeTab": false,
+        "aiModeButtons": false,
         "shortVideosWidget": false,
         "relatedProductsServicesWidget": false,
         "placesToVisitWidget": false
@@ -86,7 +87,7 @@ if(checkIfRun()){
         const entries = batch.getEntries();
 
         let requestWasMade = false;
-        for(entry of entries){
+        for(let entry of entries){
             //Check if the entry is a XHR or fetch.
             if (entry.initiatorType === 'xmlhttprequest' || entry.initiatorType === 'fetch') {
                 //Check if this is a request for more search results.
@@ -105,10 +106,14 @@ if(checkIfRun()){
     }
 }
 
+//Only the search engine itself(www.google.com, google.de, google.co.uk, ...) and not other Google sites like myaccount.google.com.
+function isGoogleSearchHost(){
+    return /^(www\.)?google\.(com?\.)?[a-z]{2,3}$/.test(window.location.hostname);
+}
+
 //Checks if this is the Google homepage(the page with just the search box). It isn't a search results page so only the homepage options are applied there.
 function checkIfHomePage(){
-    //Only the search engine itself(www.google.com, google.de, ...) and not other Google sites like myaccount.google.com.
-    if(!/^(www\.)?google\.(com?\.)?[a-z]{2,3}$/.test(window.location.hostname))
+    if(!isGoogleSearchHost())
         return false;
 
     return window.location.pathname == "/" || window.location.pathname == "/webhp";
@@ -237,7 +242,7 @@ function modifySearchResults(configuration){
     if(configuration.moveUrl){
         //Push url and favicon under title.
         const elements = document.querySelectorAll('h3.LC20lb');
-        for(element of elements){
+        for(let element of elements){
             element.style.marginTop = '0';
             element.style.marginBottom = '0'; //element.nextSibling.clientHeight + "px"; //Same as the height of the url div
 
@@ -246,7 +251,7 @@ function modifySearchResults(configuration){
 
         //Decrease vertical spacing between results.
         const searchResults = document.querySelectorAll('.g.Ww4FFb.vt6azd.tF2Cxc.asEBEc');
-        for(result of searchResults){
+        for(let result of searchResults){
             result.style.marginBottom = '0';
         }
     }
@@ -256,7 +261,7 @@ function modifySearchResults(configuration){
     if(configuration.moveUrl && (configuration.adsDisplay != "remove")){
         //Push url and favicon under title.
         const elements = document.querySelectorAll('.CCgQ5.vCa9Yd.QfkTvb.N8QANc.Va3FIb.EE3Upf');
-        for(element of elements){
+        for(let element of elements){
             element.style.marginTop = '0';
             element.style.marginBottom = element.nextSibling.clientHeight + "px"; //Same as the height of the url div
 
@@ -265,12 +270,12 @@ function modifySearchResults(configuration){
         
         //Decrease vertical spacing between results.
         const searchResults = document.querySelectorAll('.wHYlTd'); //wHYlTd Ww4FFb vt6azd tF2Cxc asEBEc
-        for(result of searchResults){
+        for(let result of searchResults){
             result.style.marginBottom = '0';
         }
         
         const searchResults2 = document.querySelectorAll('.JCZQSb');
-        for(result of searchResults2){
+        for(let result of searchResults2){
             result.parentNode.parentNode.style.marginTop = '0';
             result.parentNode.parentNode.style.marginBottom = '0';
         }
@@ -327,7 +332,7 @@ function modifySearchResults(configuration){
 
         removePaddingBeforeWidget(".otisdd", 6); //Doesn't seem to work anymore but I will leave it here in case this class is used only in certain cases for the twitter widget.
         //removePaddingBeforeWidget(".M42dy", 8);
-        removePaddingBeforeWidgetFromTo(".M42dy", 8);
+        removePaddingBeforeWidgetFromTo(".M42dy", ".ULSxyf", 8);
     }
         
     if(configuration.newsWidget){
@@ -676,8 +681,9 @@ function setUrlColor(urlColor){
 
         //Apply to the child of byrV5b //Not the nicest implementation but it's good enough for now.
         const elements = document.getElementsByClassName("byrV5b");
-        for(element of elements){
-            for(child of element.childNodes){
+        for(let element of elements){
+            //children and not childNodes: text nodes have no style and would throw, which stops every setting applied after this one.
+            for(let child of element.children){
                 child.style.color = urlColor;
             }
         }
@@ -828,7 +834,7 @@ function ApplyToClass(className, delegate){
 
 function forEachDoThis(listOfElementLists, delegate){
     for(let elementList of listOfElementLists){
-        for(element of elementList){
+        for(let element of elementList){
             delegate(element);
         }
     }

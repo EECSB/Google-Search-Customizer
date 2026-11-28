@@ -31,6 +31,8 @@ window.addEventListener('load', (event) => {
         "aiModeTab": false,
         "aiModeButtons": false,
         "shortVideosWidget": false,
+        "aboutWidget": false,
+        "popularExploreBuyWidget": false,
         "theme": "light",
         "relatedProductsServicesWidget": false,
         "placesToVisitWidget": false
@@ -207,11 +209,21 @@ window.addEventListener('load', (event) => {
         //Other////////////////////////////////////////////////////////////////////
 
         //Color Selection /////
+        //"input" fires continuously while dragging in the color picker. Saving on each one goes over chrome.storage.sync's write limit(~120 per minute)
+        //and the writes over it fail silently, so the chosen color often wasn't saved. While dragging only preview the color, save it once on "change".
         document.getElementById("adBackgroundColorSelection").addEventListener("input", event =>{
+            previewConfig("adBackgroundColor", event.target.value);
+        });
+
+        document.getElementById("adBackgroundColorSelection").addEventListener("change", event =>{
             changeConfig("adBackgroundColor", event.target.value);
         });
 
         document.getElementById("urlColorSelection").addEventListener("input", event =>{
+            previewConfig("urlColor", event.target.value);
+        });
+
+        document.getElementById("urlColorSelection").addEventListener("change", event =>{
             changeConfig("urlColor", event.target.value);
         });
     
@@ -344,6 +356,15 @@ window.addEventListener('load', (event) => {
             configuration["configuration"][key] = value;
 
             chrome.storage.sync.set({'configuration': configuration["configuration"]}, function(){});
+
+            sendToProgramJS(configuration);
+        });
+    }
+
+    //Applies the change to the page without saving it.
+    function previewConfig(key, value){
+        chrome.storage.sync.get(['configuration'], function(configuration) {
+            configuration["configuration"][key] = value;
 
             sendToProgramJS(configuration);
         });

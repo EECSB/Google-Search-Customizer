@@ -20,7 +20,7 @@ body {
     margin-bottom: 10px;
 }
 
-#adTitle{
+.sectionTitle{
     margin: 0;
 }
 
@@ -126,6 +126,11 @@ body.dark-mode {
 
 .dark-mode h3, .dark-mode h5 {
     color: #e0e0e0;
+}
+
+/* The default link blue is barely readable on the dark background. */
+.dark-mode a, .dark-mode a:visited {
+    color: #8ab4f8;
 }
 
 /* Button styles */
